@@ -87,4 +87,34 @@ class M_Peminjaman extends Model
     {
         return $this->db->table($this->tableTmp)->delete($where);
     }
+    
+    public function getDataDetailPeminjaman($where = false)
+    {
+        if ($where === false) {
+            $builder = $this->db->table($this->tableDetail);
+            $builder->select('*');
+            return $builder->get();
+        } else {
+            $builder = $this->db->table($this->tableDetail);
+            $builder->select('*');
+            $builder->where($where);
+            return $builder->get();
+        }
+    }
+
+    public function getDataDetailPeminjamanJoin($where = false)
+    {
+        if ($where === false) {
+            $builder = $this->db->table($this->tableDetail);
+            $builder->select('*');
+            $builder->join('tbl_buku', 'tbl_buku.id_buku = tbl_detail_peminjaman.id_buku', 'LEFT');
+            return $builder->get();
+        } else {
+            $builder = $this->db->table($this->tableDetail);
+            $builder->select('*');
+            $builder->where($where);
+            $builder->join('tbl_buku', 'tbl_buku.id_buku = tbl_detail_peminjaman.id_buku', 'LEFT');
+            return $builder->get();
+        }
+    }
 }

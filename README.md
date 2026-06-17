@@ -35,6 +35,9 @@ Pastikan perangkat Anda sudah menginstal:
 3.  **Install dependensi:**
     Pastikan pada file composer.json
     ctrl+f lalu ketik ini endroid/qr-code dan ubah versinya "endroid/qr-code": "^4.0"
+    Pastikan versi php kalian 8.2 ya
+    cara ceknya salin code ini ke cmd kalian php -v
+    kalau udah 8.2 bisa
     Jalankan perintah berikut untuk mengunduh library yang dibutuhkan:
     ```bash
     composer install

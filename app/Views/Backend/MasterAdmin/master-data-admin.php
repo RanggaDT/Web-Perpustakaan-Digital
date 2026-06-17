@@ -4,7 +4,8 @@
             <li><a href="#"><span class="glyphicon glyphicon-home"></span></a></li>
             <li class="active">Master Data Admin</li>
         </ol>
-    </div><div class="row">
+    </div>
+    <div class="row">
         <div class="col-lg-12">
             <div class="panel panel-default">
                 <div class="panel-body">
@@ -32,24 +33,27 @@
                                 <td data-sortable="true"><?= $data['nama_admin'];?></td>
                                 <td data-sortable="true"><?= $data['username_admin'];?></td>
                                 <td data-sortable="true">
-    <?php 
-    if ($data['akses_level'] == "2") {
-        echo "Kepala Perpustakaan";
-    } else if ($data['akses_level'] == "3") {
-        echo "Admin Perpustakaan";
-    } else {
-        echo "Level Tidak Dikenal";
-    }
-    ?>
-</td>
+                                <?php 
+                                if ($data['akses_level'] == "2") {
+                                    echo "Kepala Perpustakaan";
+                                } else if ($data['akses_level'] == "3") {
+                                    echo "Admin Perpustakaan";
+                                } else {
+                                    echo "Level Tidak Dikenal";
+                                }
+                                ?>
+                                </td>
                                 <td data-sortable="true">
                                     <?php
                                     if(session()->get('ses_level')=="1"){
                                     ?>
-                                    <a href="<?= base_url('admin/edit-data-admin/').sha1($data['id_admin']);?>"><button type="button" class="btn btn-sm btn-success">Edit</button></a>
-                                    <a href="#" onclick="doDelete('<?= sha1($data['id_admin']);?>')"><button type="button" class="btn btn-sm btn-danger">Hapus</button></a>
-                                    <?php }
-                                    else echo "#"; ?>
+                                    <a href="<?= base_url('admin/data-admin/').sha1($data['id_admin']);?>">
+                                        <button type="button" class="btn btn-sm btn-success">Edit</button>
+                                    </a>
+                                    <a href="#" onclick="doDelete('<?= sha1($data['id_admin']);?>')">
+                                        <button type="button" class="btn btn-sm btn-danger">Hapus</button>
+                                    </a>
+                                    <?php } else { echo "-"; } ?>
                                 </td>
                             </tr>
                             <?php } ?>
@@ -59,29 +63,21 @@
             </div>
         </div>
     </div>
-<script type="text/javascript">
-    function doDelete(idDelete){
-        swal({
-            title : "Hapus Data Admin?",
-            text : "Data ini akan terhapus secara permanen!!",
-            icon : "warning",
-            buttons : true,
-            dangerMode : false,
-        })
-        .then(ok => {
-            if(ok){
-                window.location.href = '<?= base_url();?>/admin/hapus-data-admin/' + idDelete;
-            }
-            else{
-                $(this).removeAttr('disabled')
-            }
-        })
-    }
-</script>
-</div>```
-
-### Penjelasan Bagian Kode:
-* **Bootstrap Table Atributes**: Penggunaan `data-search="true"` dan `data-pagination="true"` memungkinkan tabel memiliki fitur pencarian dan pembagian halaman secara otomatis tanpa reload.
-* **Looping Data**: Menggunakan `foreach($data_user as $data)` untuk menampilkan setiap baris admin yang ada di database.
-* **Security (SHA1)**: Pada bagian link *Edit* dan fungsi *Hapus*, ID admin dienkripsi menggunakan `sha1()` untuk menyembunyikan ID asli di URL demi keamanan.
-* **Hak Akses**: Terdapat pengecekan `if(session()->get('ses_level')=="1")`. Artinya, tombol **Edit** dan **Hapus** hanya akan muncul jika pengguna yang login memiliki level akses "1" (Super Admin). Jika tidak, hanya akan muncul tanda `#`.
+    <script type="text/javascript">
+        function doDelete(idDelete){
+            swal({
+                title : "Hapus Data Admin?",
+                text : "Data ini akan terhapus secara permanen!!",
+                icon : "warning",
+                buttons : true,
+                dangerMode : true,
+            })
+            .then(ok => {
+                if(ok){
+                    // Menggunakan string concatenation yang lebih aman
+                    window.location.href = '<?= base_url('admin/hapus-data-admin/');?>/' + idDelete;
+                }
+            });
+        }
+    </script>
+</div>

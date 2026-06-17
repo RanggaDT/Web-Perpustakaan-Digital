@@ -203,6 +203,99 @@ public function master_data_admin(){
         echo view('Backend/Template/footer', $data);
     }
 }
+// 1. Fungsi Edit Data Admin
+public function edit_data_admin($id_sha1)
+{
+    if (empty(session()->get('ses_id'))) {
+        return redirect()->to(base_url('admin/login-admin'));
+    }
+
+    $modelAdmin = new \App\Models\M_Admin();
+    // Mengambil semua data untuk proses pencarian SHA1
+    $query = $modelAdmin->getDataAdmin();
+    $admin_found = null;
+
+    foreach ($query->getResultArray() as $row) {
+        if (sha1($row['id_admin']) === $id_sha1) {
+            $admin_found = $row;
+            break;
+        }
+    }
+
+    if (!$admin_found) {
+        session()->setFlashdata('error', 'Data admin tidak ditemukan!');
+        return redirect()->to(base_url('admin/master-data-admin'));
+    }
+
+    $data['admin'] = $admin_found;
+
+    echo view('Backend/Template/header');
+    echo view('Backend/Template/sidebar');
+    echo view('Backend/MasterAdmin/edit-admin', $data);
+    echo view('Backend/Template/footer');
+}
+
+// 2. Fungsi Update Data Admin
+public function update_data_admin()
+{
+    if (empty(session()->get('ses_id'))) {
+        return redirect()->to(base_url('admin/login-admin'));
+    }
+
+    // Hanya menerima request POST
+    if (!$this->request->is('post')) {
+        return redirect()->to(base_url('admin/master-data-admin'));
+    }
+
+    $modelAdmin = new \App\Models\M_Admin();
+    $id = $this->request->getPost('id_admin');
+
+    if (empty($id)) {
+        session()->setFlashdata('error', 'Gagal memproses data (ID Kosong)!');
+        return redirect()->to(base_url('admin/master-data-admin'));
+    }
+
+    $data = [
+        'nama_admin'     => $this->request->getPost('nama_admin'),
+        'username_admin' => $this->request->getPost('username_admin'),
+        'akses_level'    => $this->request->getPost('akses_level'),
+    ];
+
+    // Melakukan update
+    $isUpdated = $modelAdmin->updateDataAdmin($data, ['id_admin' => $id]);
+    
+    if ($isUpdated) {
+        session()->setFlashdata('success', 'Data admin berhasil diupdate!');
+    } else {
+        session()->setFlashdata('error', 'Tidak ada perubahan atau terjadi kesalahan!');
+    }
+    
+    return redirect()->to(base_url('admin/master-data-admin'));
+}
+
+// 3. Fungsi Hapus Data Admin
+public function hapus_data_admin($id_sha1)
+{
+    $modelAdmin = new \App\Models\M_Admin();
+    
+    // Cari ID asli berdasarkan sha1
+    $query = $modelAdmin->getDataAdmin();
+    $id_asli = null;
+    
+    foreach ($query->getResultArray() as $row) {
+        if (sha1($row['id_admin']) === $id_sha1) {
+            $id_asli = $row['id_admin'];
+            break;
+        }
+    }
+
+    if ($id_asli) {
+        $modelAdmin->updateDataAdmin(['is_delete_admin' => '1'], ['id_admin' => $id_asli]);
+        session()->setFlashdata('success', 'Data berhasil dihapus!');
+    }
+    
+    return redirect()->to(base_url('admin/master-data-admin'));
+}
 public function master_data_anggota()
     {
         if(session()->get('ses_id')=="" or session()->get('ses_user')=="" or session()->get('ses_level')==""){
@@ -1114,6 +1207,115 @@ public function detail_peminjaman($id)
     echo view('Backend/Template/sidebar', $data);
     echo view('Backend/Transaksi/detail-peminjaman', $data);
     echo view('Backend/Template/footer', $data);
+}
+public function laporan_peminjaman()
+{
+    $modelPeminjaman = new M_Peminjaman;
+
+    $uri = service('uri');
+    $page = $uri->getSegment(2);
+
+    $dataPeminjaman = $modelPeminjaman->getDataPeminjamanJoin()->getResultArray();
+
+    $data['page'] = $page;
+    $data['web_title'] = "Laporan Peminjaman";
+    $data['dataPeminjaman'] = $dataPeminjaman;
+
+    echo view('Backend/Template/header', $data);
+    echo view('Backend/Template/sidebar', $data);
+    echo view('Backend/Transaksi/laporan-peminjaman', $data);
+    echo view('Backend/Template/footer', $data);
+}
+public function cetak_laporan_peminjaman()
+{
+    $modelPeminjaman = new M_Peminjaman;
+
+    $dataPeminjaman = $modelPeminjaman->getDataPeminjamanJoin()->getResultArray();
+
+    $data['web_title'] = "Cetak Laporan Peminjaman";
+    $data['dataPeminjaman'] = $dataPeminjaman;
+
+    echo view('Backend/Transaksi/cetak-laporan-peminjaman', $data);
+}
+public function pengembalian_buku()
+{
+    $modelPeminjaman = new M_Peminjaman;
+
+    $uri = service('uri');
+    $page = $uri->getSegment(2);
+
+    $dataPeminjaman = $modelPeminjaman->getDataPeminjamanJoin([
+        'tbl_peminjaman.status_transaksi' => "Berjalan"
+    ])->getResultArray();
+
+    $data['page'] = $page;
+    $data['web_title'] = "Pengembalian Buku";
+    $data['dataPeminjaman'] = $dataPeminjaman;
+
+    echo view('Backend/Template/header', $data);
+    echo view('Backend/Template/sidebar', $data);
+    echo view('Backend/Transaksi/pengembalian-buku', $data);
+    echo view('Backend/Template/footer', $data);
+}
+public function proses_pengembalian()
+{
+    $modelPeminjaman = new M_Peminjaman;
+    $modelBuku = new M_Buku;
+
+    $uri = service('uri');
+    $noPeminjaman = $uri->getSegment(3);
+
+    $dataPeminjaman = $modelPeminjaman->getDataPeminjaman([
+        'sha1(no_peminjaman)' => $noPeminjaman,
+        'status_transaksi' => "Berjalan"
+    ])->getRowArray();
+
+    if(!$dataPeminjaman){
+        session()->setFlashdata('error', 'Data peminjaman tidak ditemukan atau transaksi sudah selesai!');
+        return redirect()->to(base_url('admin/pengembalian-buku'));
+    }
+
+    $dataDetail = $modelPeminjaman->getDataDetailPeminjaman([
+        'sha1(no_peminjaman)' => $noPeminjaman
+    ])->getResultArray();
+
+    foreach($dataDetail as $detail){
+        $dataBuku = $modelBuku->getDataBuku([
+            'id_buku' => $detail['id_buku']
+        ])->getRowArray();
+
+        if($dataBuku){
+            $stok = $dataBuku['jumlah_eksemplar'] + 1;
+
+            $dataUpdateBuku = [
+                'jumlah_eksemplar' => $stok
+            ];
+
+            $modelBuku->updateDataBuku($dataUpdateBuku, [
+                'id_buku' => $detail['id_buku']
+            ]);
+        }
+
+        $dataUpdateDetail = [
+            'status_pinjam' => "Sudah Dikembalikan"
+        ];
+
+        $modelPeminjaman->updateDataDetail($dataUpdateDetail, [
+            'no_peminjaman' => $dataPeminjaman['no_peminjaman'],
+            'id_buku' => $detail['id_buku']
+        ]);
+    }
+
+    $dataUpdatePeminjaman = [
+        'status_transaksi' => "Selesai"
+    ];
+
+    $modelPeminjaman->updateDataPeminjaman($dataUpdatePeminjaman, [
+        'sha1(no_peminjaman)' => $noPeminjaman
+    ]);
+
+    session()->setFlashdata('success', 'Transaksi peminjaman berhasil diselesaikan!');
+    return redirect()->to(base_url('admin/pengembalian-buku'));
 }
 }
 

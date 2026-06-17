@@ -15,16 +15,18 @@
         <li role="presentation" class="divider"></li>
         
         <li>
-    <a href="<?= base_url('admin/peminjaman-step-1'); ?>">
-        <span class="glyphicon glyphicon-transfer"></span> Transaksi 
-    </a>
-</li>
-
-<li>
-    <a href="<?= base_url('admin/data-transaksi-peminjaman'); ?>">
-        <span class="glyphicon glyphicon-file"></span> Laporan 
-    </a>
-</li>
+            <a href="<?= base_url('admin/peminjaman-step-1'); ?>">
+                <span class="glyphicon glyphicon-transfer"></span> Transaksi Peminjaman
+            </a>
+        </li>
+        <li>
+            <a href="<?= base_url('admin/data-transaksi-peminjaman'); ?>">
+                <span class="glyphicon glyphicon-file"></span> Detail Transaksi 
+            </a>
+        </li>
+        <li><a href="<?= base_url('admin/pengembalian-buku'); ?>"><span class="glyphicon glyphicon-check"></span> Data Pengembalian</a></li>
+        <li><a href="<?= base_url('admin/laporan'); ?>"><span class="glyphicon glyphicon-list-alt"></span> Laporan</a></li>
+        
         <li role="presentation" class="divider"></li>
         
         <li>

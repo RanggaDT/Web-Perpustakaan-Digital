@@ -21,7 +21,7 @@ $routes->get('/admin/logout', 'Admin::logout');
 $routes->get('/admin/master-data-admin', 'Admin::master_data_admin');
 $routes->get('/admin/input-data-admin', 'Admin::input_data_admin');
 $routes->post('/admin/simpan-admin', 'Admin::simpan_data_admin');
-$routes->get('/admin/edit-data-admin/(:alphanum)', 'Admin::edit_data_admin/$1');
+$routes->get('admin/data-admin/(:any)', 'Admin::edit_data_admin/$1');
 $routes->post('/admin/update-admin', 'Admin::update_data_admin');
 $routes->get('/admin/hapus-data-admin/(:alphanum)', 'Admin::hapus_data_admin/$1');
 
@@ -68,3 +68,14 @@ $routes->get('/admin/simpan-temp-pinjam/(:alphanum)', 'Admin::simpan_temp_pinjam
 $routes->get('/admin/hapus-temp/(:alphanum)', 'Admin::hapus_peminjaman/$1');
 $routes->get('/admin/simpan-transaksi-peminjaman', 'Admin::simpan_transaksi_peminjaman');
 $routes->get('/admin/detail-peminjaman/(:any)', 'Admin::detail_peminjaman/$1');
+// Rute Laporan
+$routes->get('admin/laporan', 'Admin::laporan_peminjaman');
+
+// Rute Cetak Laporan
+$routes->get('admin/cetak-laporan', 'Admin::cetak_laporan_peminjaman');
+
+// Rute Pengembalian
+$routes->get('admin/pengembalian-buku', 'Admin::pengembalian_buku');
+
+// Rute Proses Pengembalian (Pastikan :any atau :alphanum sesuai)
+$routes->get('admin/proses-pengembalian/(:any)', 'Admin::proses_pengembalian/$1');
