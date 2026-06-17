@@ -24,7 +24,7 @@ Pastikan perangkat Anda sudah menginstal:
 
     Lakukan clone repositori:
     ```bash
-    git clone [https://github.com/khaliqkikumyustio/Web-Peminjaman-buku-Perpustakaan.git](https://github.com/khaliqkikumyustio/Web-Peminjaman-buku-Perpustakaan.git)
+    git clone https://github.com/khaliqkikumyustio/Web-Peminjaman-buku-Perpustakaan.git
     ```
 
 2.  **Masuk ke direktori proyek:**

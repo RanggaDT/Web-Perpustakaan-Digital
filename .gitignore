@@ -32,13 +32,6 @@ Vagrantfile
 composer.phar
 
 #-------------------------
-# CodeIgniter Writable
-#-------------------------
-# Kita abaikan semua isi folder writable, kecuali file .gitignore di dalamnya
-/writable/*
-!/writable/.gitignore
-
-#-------------------------
 # IDE / Editor Files
 #-------------------------
 .idea/
