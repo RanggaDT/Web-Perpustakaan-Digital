@@ -83,8 +83,8 @@ Pastikan perangkat Anda sudah menginstal:
 ## 👥 Kontributor
 Proyek ini dikerjakan oleh tim:
 - Khaliq Kikum Yustio 
+- Rangga Davandri Tauhid
 - Eka Zahra
-- Rangga
 - Raden 
 
 ---
